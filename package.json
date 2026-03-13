@@ -1,0 +1,34 @@
+{
+  "name": "@striderlabs/mcp-chickfila",
+  "version": "1.0.0",
+  "description": "MCP server connector for Chick-fil-A — search menu, nutrition, locations, orders, and rewards via browser automation",
+  "main": "dist/index.js",
+  "bin": {
+    "mcp-chickfila": "dist/index.js"
+  },
+  "scripts": {
+    "build": "npx esbuild src/index.ts --bundle --platform=node --target=node18 --outfile=dist/index.js --external:playwright",
+    "pack": "npm pack"
+  },
+  "files": [
+    "dist/",
+    "README.md"
+  ],
+  "keywords": [
+    "mcp",
+    "chickfila",
+    "chick-fil-a",
+    "model-context-protocol",
+    "playwright",
+    "browser-automation"
+  ],
+  "author": "StrideLabs",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "playwright": "^1.40.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
