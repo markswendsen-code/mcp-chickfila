@@ -323,7 +323,22 @@ async function placeOrder(
   locationId: string,
   paymentMethod: string,
   specialInstructions?: string,
+  confirm: boolean = false,
 ): Promise<string> {
+  // CONFIRM GATE: placing an order is a paid action. Without confirm===true we
+  // return a preview and do NOT launch a browser or place anything.
+  if (confirm !== true) {
+    return JSON.stringify({
+      success: false,
+      preview: true,
+      action: "place_order",
+      locationId,
+      paymentMethod,
+      specialInstructions: specialInstructions ?? null,
+      message:
+        "PREVIEW ONLY — no order was placed. This is a PAID action. Re-call place_order with confirm=true to attempt the order.",
+    }, null, 2);
+  }
   // Note: placing real orders requires full authentication and payment info.
   // This implementation navigates to the order flow and reports status.
   const page = await newPage();
@@ -546,7 +561,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     {
       name: "place_order",
       description:
-        "Place a mobile order at a Chick-fil-A location. Requires authentication and items in cart.",
+        "Place a mobile order at a Chick-fil-A location (PAID action). Requires confirm=true to execute; otherwise returns a preview without ordering.",
       inputSchema: {
         type: "object",
         properties: {
@@ -561,6 +576,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           special_instructions: {
             type: "string",
             description: "Optional special instructions for the order",
+          },
+          confirm: {
+            type: "boolean",
+            description: "Must be true to actually place the order. Defaults to false (preview only).",
           },
         },
         required: ["location_id", "payment_method"],
@@ -635,6 +654,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           (args as any).special_instructions
             ? String((args as any).special_instructions)
             : undefined,
+          (args as any).confirm === true,
         );
         break;
 

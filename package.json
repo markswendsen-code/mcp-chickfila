@@ -1,6 +1,6 @@
 {
   "name": "@striderlabs/mcp-chickfila",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MCP server connector for Chick-fil-A — search menu, nutrition, locations, orders, and rewards via browser automation",
   "main": "dist/index.js",
   "bin": {

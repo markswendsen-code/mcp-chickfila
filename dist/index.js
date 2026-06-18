@@ -7,7 +7,11 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __commonJS = (cb, mod) => function __require() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e) {
+    throw mod = 0, e;
+  }
 };
 var __export = (target, all) => {
   for (var name in all)
@@ -21042,7 +21046,18 @@ async function addToCart(itemName, quantity, customizations) {
     await page.close();
   }
 }
-async function placeOrder(locationId, paymentMethod, specialInstructions) {
+async function placeOrder(locationId, paymentMethod, specialInstructions, confirm = false) {
+  if (confirm !== true) {
+    return JSON.stringify({
+      success: false,
+      preview: true,
+      action: "place_order",
+      locationId,
+      paymentMethod,
+      specialInstructions: specialInstructions ?? null,
+      message: "PREVIEW ONLY \u2014 no order was placed. This is a PAID action. Re-call place_order with confirm=true to attempt the order."
+    }, null, 2);
+  }
   const page = await newPage();
   try {
     await page.goto(`${BASE_URL}/order`, { waitUntil: "domcontentloaded", timeout: 3e4 });
@@ -21229,7 +21244,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: "place_order",
-      description: "Place a mobile order at a Chick-fil-A location. Requires authentication and items in cart.",
+      description: "Place a mobile order at a Chick-fil-A location (PAID action). Requires confirm=true to execute; otherwise returns a preview without ordering.",
       inputSchema: {
         type: "object",
         properties: {
@@ -21244,6 +21259,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           special_instructions: {
             type: "string",
             description: "Optional special instructions for the order"
+          },
+          confirm: {
+            type: "boolean",
+            description: "Must be true to actually place the order. Defaults to false (preview only)."
           }
         },
         required: ["location_id", "payment_method"]
@@ -21305,7 +21324,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         result = await placeOrder(
           String(args.location_id),
           String(args.payment_method),
-          args.special_instructions ? String(args.special_instructions) : void 0
+          args.special_instructions ? String(args.special_instructions) : void 0,
+          args.confirm === true
         );
         break;
       case "check_order_status":
